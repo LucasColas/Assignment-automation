@@ -3,17 +3,17 @@ Automated grading script for student assignments.
 
 This script unzips student submissions, runs tests, and generates grades.
 """
-import os
-import shutil
-import zipfile
-import subprocess
-import re
-import py_compile
-from datetime import datetime
 import csv
+import os
+import py_compile
+import re
+import shutil
+import subprocess
 import sys
+import zipfile
+from datetime import datetime
 
-from utils import UnzipError, CopyError
+from utils import CopyError, UnzipError
 
 # ----- Configuration: edit these -----
 # chemin du dossier contenant les zip des étudiants
@@ -85,7 +85,7 @@ def copy_file(src, dest_dir):
     try:
         os.makedirs(dest_dir, exist_ok=True)
         shutil.copy2(src, dest_dir)
-    except (IOError, OSError) as e:
+    except OSError as e:
         raise CopyError(f"Erreur copie fichier {src} -> {dest_dir} : {e}") from e
 
 def safe_name(s):
@@ -325,7 +325,7 @@ def find_student_ids_in_python_files(student_code_folder, student_py_files, log_
             matches = re.findall(r'(\d{7})', content)
             for match in matches:
                 ids.add(int(match))
-        except (IOError, OSError) as error:
+        except OSError as error:
             log_lines.append(
                 f"Échec lecture du fichier {py_file} pour extraction des matricules : "
                 f"{error}\n"
@@ -424,7 +424,7 @@ def copy_data_files(student_code_folder, log_lines):
             log_lines.append(
                 f"Copié donnée nécessaire {data} dans le dossier étudiant.\n"
             )
-        except (IOError, OSError) as e:
+        except OSError as e:
             log_lines.append(
                 f"Échec copie donnée {data} -> {student_code_folder} : {e}\n"
             )
@@ -562,7 +562,7 @@ def _write_log_files(path_assignments, extract_to, student_code_folder, log_line
             f.write("\n".join(log_lines))
         with open(grade_path, "w", encoding="utf-8") as f:
             f.write("\n".join(grade_lines))
-    except (IOError, OSError) as e:
+    except OSError as e:
         print(f"Échec écriture log/note : {e}")
 
 
@@ -578,7 +578,7 @@ def _write_csv_entry(student_ids, folder2, total_score):
                     f"Aucun numéro d'étudiant trouvé dans le nom du dossier "
                     f"{folder2} pour le CSV."
                 )
-    except (IOError, OSError) as e:
+    except OSError as e:
         print(f"Échec écriture dans le CSV {CSV_FILE} : {e}")
 
 
